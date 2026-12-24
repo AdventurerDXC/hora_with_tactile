@@ -1,0 +1,12 @@
+defaults:
+  - HongKongHandHora
+  - _self_
+
+algo: ProprioAdapt
+ppo:
+  output_name: 'HongKongHandHora/stage2'
+  proprio_adapt: True
+
+adaptation:
+  max_agent_steps: 1000000000
+  save_interval: 100000000

@@ -1,0 +1,28 @@
+task: HongKongHandHora
+actions: 17
+observations: 102
+history: [30, 34]
+period_s: 0.05
+action_denominator: 24
+priv_info_dim: 9
+actor_units: [512, 256, 128]
+priv_mlp_units: [256, 128, 8]
+checkpoint_sha256: b054d6b07a7b08638aaa720ab416d5a4593322ad6720ec24c34c197beb1e826d  # Required for live arming.
+joints:
+  - {id: 0, name: thumb_cmc_fe_joint, lower: 0.1, upper: 1.5}
+  - {id: 1, name: thumb_cmc_ro_joint, lower: 0, upper: 1.5}
+  - {id: 2, name: thumb_mcp_fe_joint, lower: 0, upper: 1.5}
+  - {id: 3, name: thumb_pip_fe_joint, lower: 0, upper: 1.5}
+  - {id: 4, name: thumb_dip_fe_joint, lower: 0, upper: 1.5}
+  - {id: 5, name: index_mcp_aa_joint, lower: -0.7, upper: 1.4}
+  - {id: 6, name: index_mcp_fe_joint, lower: 0, upper: 1.5}
+  - {id: 7, name: index_pip_fe_joint, lower: 0, upper: 1.5}
+  - {id: 8, name: index_dip_fe_joint, lower: 0, upper: 1.5}
+  - {id: 9, name: middle_mcp_aa_joint, lower: -0.7, upper: 0.7}
+  - {id: 10, name: middle_mcp_fe_joint, lower: 0, upper: 1.5}
+  - {id: 11, name: middle_pip_fe_joint, lower: 0, upper: 1.5}
+  - {id: 12, name: middle_dip_fe_joint, lower: 0, upper: 1.5}
+  - {id: 13, name: ring_mcp_aa_joint, lower: -1.2, upper: 0.5}
+  - {id: 14, name: ring_mcp_fe_joint, lower: 0, upper: 1.5}
+  - {id: 15, name: ring_pip_fe_joint, lower: 0, upper: 1.5}
+  - {id: 16, name: ring_dip_fe_joint, lower: 0, upper: 1.5}

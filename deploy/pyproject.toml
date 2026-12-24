@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hongkong-deploy"
+version = "0.1.0"
+description = "Linux USB CDC deployment for the HongKong Hand HORA Stage 2 policy"
+requires-python = ">=3.8"
+license = {file = "LICENSE"}
+dependencies = ["torch>=2.0,<3", "pyserial>=3.5,<4", "PyYAML>=6,<7"]
+
+[project.scripts]
+hongkong-deploy = "hongkong_deploy.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

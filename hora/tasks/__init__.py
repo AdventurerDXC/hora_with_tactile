@@ -29,10 +29,12 @@
 
 from hora.tasks.allegro_hand_hora import AllegroHandHora
 from hora.tasks.allegro_hand_grasp import AllegroHandGrasp
+from hora.tasks.hongkonghand_hora import HongKongHandHora
 
 # Mappings from strings to environments
 isaacgym_task_map = {
     'AllegroHandHora': AllegroHandHora,
+    'HongKongHandHora': HongKongHandHora,
     'AllegroHandGrasp': AllegroHandGrasp,
     'PublicAllegroHandHora': AllegroHandHora,
     'PublicAllegroHandGrasp': AllegroHandGrasp,

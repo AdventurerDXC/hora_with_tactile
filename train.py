@@ -63,24 +63,19 @@ def main(config: DictConfig):
         agent.restore_test(config.train.load_path)
         agent.test()
     else:
-        date = str(datetime.datetime.now().strftime('%m%d%H'))
-        print(git_diff_config('./'))
-        os.system(f'git diff HEAD > {output_dif}/gitdiff.patch')
-        with open(os.path.join(output_dif, f'config_{date}_{git_hash()}.yaml'), 'w') as f:
-            f.write(OmegaConf.to_yaml(config))
-
-        # check whether execute train by mistake:
-        best_ckpt_path = os.path.join(
-            'outputs', config.train.ppo.output_name,
-            'stage1_nn' if config.train.algo == 'PPO' else 'stage2_nn', 'best.pth'
-        )
-        if os.path.exists(best_ckpt_path):
+        checkpoint_names = ('best.pth', 'last.pth') if config.train.algo == 'PPO' else ('model_best.ckpt', 'model_last.ckpt')
+        if any(os.path.exists(os.path.join(agent.nn_dir, name)) for name in checkpoint_names):
             user_input = input(
                 f'are you intentionally going to overwrite files in {config.train.ppo.output_name}, type yes to continue \n')
             if user_input != 'yes':
                 exit()
 
         agent.restore_train(config.train.load_path)
+        date = str(datetime.datetime.now().strftime('%m%d%H'))
+        print(git_diff_config('./'))
+        os.system(f'git diff HEAD > {output_dif}/gitdiff.patch')
+        with open(os.path.join(output_dif, f'config_{date}_{git_hash()}.yaml'), 'w') as f:
+            f.write(OmegaConf.to_yaml(config))
         agent.train()
 
 

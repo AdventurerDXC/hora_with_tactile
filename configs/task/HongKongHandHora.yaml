@@ -1,0 +1,119 @@
+# used to create the object
+name: HongKongHandHora
+physics_engine: ${..physics_engine}
+rl_device: ${..rl_device}
+on_evaluation: False
+
+env:
+  # environment basic
+  numEnvs: ${resolve_default:16384,${...num_envs}}
+  numObservations: 102
+  numActions: 17
+  envSpacing: 0.25
+
+  episodeLength: 400
+  enableDebugVis: False
+  aggregateMode: 1
+
+  controller:
+    torque_control: False
+    controlFrequencyInv: 6  # 20Hz
+    pgain: 8.0
+    dgain: 0.015
+    lowPGain: 5.0
+    lowDGain: 0.01
+    lowGainJoints:
+      - thumb_cmc_fe_joint
+      - thumb_mcp_fe_joint
+      - index_mcp_aa_joint
+      - index_mcp_fe_joint
+      - middle_mcp_aa_joint
+      - middle_mcp_fe_joint
+      - ring_mcp_aa_joint
+      - ring_mcp_fe_joint
+
+  clipObservations: 5.0
+  clipActions: 1.0
+  reset_height_threshold: 0.515
+  graspCacheDir: 'cache'  # Ball grasp caches, relative to the repository root.
+
+  # Random forces applied to the object
+  forceScale: 0.0
+  randomForceProbScalar: 0.0
+  forceDecay: 0.9
+  forceDecayInterval: 0.08
+
+  hora:
+    propHistoryLen: 30
+    privInfoDim: 9
+
+  reward:
+    angvelClipMin: -0.5
+    angvelClipMax: 0.5
+    rotateRewardScale: 1.0
+    objLinvelPenaltyScale: -0.3
+    poseDiffPenaltyScale: -0.3
+    torquePenaltyScale: -0.1
+    workPenaltyScale: -2.0
+    offAxisPenaltyScale: -0.1
+    dropPenaltyScale: -1.0
+
+  baseObjScale: 0.8
+  randomization:
+    # Randomization Property
+    randomizeMass: True
+    randomizeMassLower: 0.01
+    randomizeMassUpper: 0.25
+    randomizeCOM: True
+    randomizeCOMLower: -0.01
+    randomizeCOMUpper: 0.01
+    randomizeFriction: True
+    randomizeFrictionLower: 0.3
+    randomizeFrictionUpper: 3.0
+    randomizeScale: True
+    # Sample around the listed scales, or uniformly from the bounds.
+    scaleListInit: True
+    # randomizeScaleList: [0.7, 0.72, 0.74, 0.76, 0.78, 0.8, 0.82, 0.84, 0.86]
+    randomizeScaleList: [0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2]
+    scaleListJitter: 0.025  # Cached grasps use the exact listed scale.
+    randomizeScaleLower: 0.75  # only useful when not scaleListInit
+    randomizeScaleUpper: 0.8  # only useful when not scaleListInit
+    jointNoiseScale: 0.02
+
+  privInfo:
+    enableObjPos: True
+    enableObjScale: True
+    enableObjMass: True
+    enableObjCOM: True
+    enableObjFriction: True
+
+  object:
+    type: 'ball'
+    sampleProb: [1.0]
+
+  asset:
+    handAsset: 'assets/HongKong_Hand/urdf/HongKong_Hand.urdf'
+
+  # set to True if you use camera sensors in the environment
+  enableCameraSensors: False
+
+sim:
+  dt: 0.0083333 # 120 Hz
+  substeps: 1
+  up_axis: 'z'
+  use_gpu_pipeline: ${eq:${...pipeline},'gpu'}
+  gravity: [0.0, 0.0, -9.81]
+  physx:
+    num_threads: ${....num_threads}
+    solver_type: ${....solver_type}
+    use_gpu: ${contains:'cuda',${....sim_device}} # set to False to run on CPU
+    num_position_iterations: 8
+    num_velocity_iterations: 0
+    max_gpu_contact_pairs: 8388608 # 8*1024*1024
+    num_subscenes: ${....num_subscenes}
+    contact_offset: 0.002
+    rest_offset: 0.0
+    bounce_threshold_velocity: 0.2
+    max_depenetration_velocity: 1000.0
+    default_buffer_size_multiplier: 5.0
+    contact_collection: 2 # 0: CC_NEVER (don't collect contact info), 1: CC_LAST_SUBSTEP (collect only contacts on last substep), 2: CC_ALL_SUBSTEPS (default - all contacts)

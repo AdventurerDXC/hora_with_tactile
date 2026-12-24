@@ -8,7 +8,6 @@
 import numpy as np
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 
 class MLP(nn.Module):
@@ -26,10 +25,11 @@ class MLP(nn.Module):
 
 
 class ProprioAdaptTConv(nn.Module):
-    def __init__(self):
+    def __init__(self, history_shape=(30, 32), latent_dim=8):
         super(ProprioAdaptTConv, self).__init__()
+        history_length, frame_size = history_shape
         self.channel_transform = nn.Sequential(
-            nn.Linear(16 + 16, 32),
+            nn.Linear(frame_size, 32),
             nn.ReLU(inplace=True),
             nn.Linear(32, 32),
             nn.ReLU(inplace=True),
@@ -42,12 +42,18 @@ class ProprioAdaptTConv(nn.Module):
             nn.Conv1d(32, 32, (5,), stride=(1,)),
             nn.ReLU(inplace=True),
         )
-        self.low_dim_proj = nn.Linear(32 * 3, 8)
+        temporal_length = history_length
+        for layer in self.temporal_aggregation:
+            if isinstance(layer, nn.Conv1d):
+                temporal_length = (temporal_length - layer.kernel_size[0]) // layer.stride[0] + 1
+        if temporal_length < 1:
+            raise ValueError(f'Proprioceptive history is too short for the temporal convolutions: {history_length}')
+        self.low_dim_proj = nn.Linear(32 * temporal_length, latent_dim)
 
     def forward(self, x):
-        x = self.channel_transform(x)  # (N, 50, 32)
-        x = x.permute((0, 2, 1))  # (N, 32, 50)
-        x = self.temporal_aggregation(x)  # (N, 32, 3)
+        x = self.channel_transform(x)
+        x = x.transpose(1, 2)
+        x = self.temporal_aggregation(x)
         x = self.low_dim_proj(x.flatten(1))
         return x
 
@@ -69,7 +75,10 @@ class ActorCritic(nn.Module):
             self.env_mlp = MLP(units=self.priv_mlp, input_size=kwargs['priv_info_dim'])
 
             if self.priv_info_stage2:
-                self.adapt_tconv = ProprioAdaptTConv()
+                self.adapt_tconv = ProprioAdaptTConv(
+                    history_shape=kwargs.get('proprio_hist_shape', (30, 32)),
+                    latent_dim=self.priv_mlp[-1],
+                )
 
         self.actor_mlp = MLP(units=self.units, input_size=mlp_input_shape)
         self.value = torch.nn.Linear(out_size, 1)

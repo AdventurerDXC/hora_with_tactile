@@ -1,0 +1,22 @@
+# 已标定的关节顺序、上下限和最大速度直接从 URDF 读取，默认无需填写 axes。
+urdf_path: ../../assets/HongKong_Hand/urdf/HongKong_Hand.urdf  # 关节模型路径，按本 YAML 所在目录解析。
+port: /dev/serial/by-id/usb-STMicroelectronics_STM32_Virtual_ComPort_3377335F3134-if00   # 必填。Linux 的 USB CDC 设备路径，例如 /dev/serial/by-id/…。
+usb_serial: null                   # 可选。填写后会核对设备 USB 序列号，多台设备时可防止选错端口。
+
+joint_degrees_verified: true       # 确认控制板收发都是与 URDF 同零点、同正方向的关节端度数，无需额外乘除传动比时，填 true。
+feedback_limit_margin_rad: 0.3     # 仅扩大实测角度验收范围，每侧 0.3 rad。命令位置及步长限位另行检查。
+max_tracking_rad: 1                # 必填。所有轴共用的允许跟踪误差上限（弧度），也用于检测相邻反馈跳变。
+voltage_range_v: [11,12.5]         # 必填。驱动允许的母线电压范围，格式为 [最低值, 最高值]，单位 V。
+temperature_range_c: [0,45]        # 必填。驱动允许的工作温度范围，格式为 [最低值, 最高值]，单位 °C。
+max_reply_lifetime_s: 0.1          # 必填。旧请求的回包仍可能到达的最长时间（秒），用于防止序号回绕时串包。
+startup_feedback_timeout_s: 0.30   # 失能或使能命令写完后，等待 17 轴状态更新的时间。
+
+policy_feedback_mode: telemetry   # 用 17 轴最新状态运行策略。echo 模式要求每轮回显命令序号。
+sequence_echo_verified: true       # 选择 echo 模式时，需验证电机回包回显对应命令的序号。
+watchdog_verified: true            # 已验证控制板看门狗能处理通信中断。
+broadcast_stop_verified: true      # 已验证广播 DISABLE 能让本机电机失能。
+enable_hold_behavior_verified: true  # 已验证使能时的初始目标与保持行为。
+
+max_run_seconds: 20.0               # Stage 2 一次运行允许的最长时间（秒），可用 --seconds 指定更短时间。
+pregrasp_rad: null                 # 可选。留空使用训练任务的默认球抓姿，也可按 ID 顺序填 17 个弧度值。
+settle_tolerance_rad: 0.1          # 确认到达和保持预抓姿时，每轴允许的最大绝对误差（弧度）。

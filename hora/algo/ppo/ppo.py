@@ -277,12 +277,9 @@ class PPO(object):
                 c_loss = torch.max(value_losses, value_losses_clipped)
                 # bounded loss
                 if self.bounds_loss_coef > 0:
-                    soft_bound = 1.1
-                    mu_loss_high = torch.clamp_max(mu - soft_bound, 0.0) ** 2
-                    mu_loss_low = torch.clamp_max(-mu + soft_bound, 0.0) ** 2
-                    b_loss = (mu_loss_low + mu_loss_high).sum(axis=-1)
+                    b_loss = action_bounds_loss(mu)
                 else:
-                    b_loss = 0
+                    b_loss = mu.new_zeros(())
                 a_loss, c_loss, entropy, b_loss = [torch.mean(loss) for loss in [a_loss, c_loss, entropy, b_loss]]
 
                 loss = a_loss + 0.5 * c_loss * self.critic_coef - entropy * self.entropy_coef + b_loss * self.bounds_loss_coef
@@ -301,8 +298,7 @@ class PPO(object):
                 c_losses.append(c_loss)
                 ep_kls.append(kl)
                 entropies.append(entropy)
-                if self.bounds_loss_coef is not None:
-                    b_losses.append(b_loss)
+                b_losses.append(b_loss)
 
                 self.storage.update_mu_sigma(mu.detach(), sigma.detach())
 
@@ -368,6 +364,10 @@ class PPO(object):
             self.value_mean_std.eval()
         self.storage.data_dict['values'] = values
         self.storage.data_dict['returns'] = returns
+
+
+def action_bounds_loss(mu, soft_bound=1.1):
+    return (mu.abs() - soft_bound).clamp_min(0.0).square().sum(dim=-1)
 
 
 def policy_kl(p0_mu, p0_sigma, p1_mu, p1_sigma):
