@@ -73,8 +73,7 @@ env:
     randomizeScale: True
     # Sample around the listed scales, or uniformly from the bounds.
     scaleListInit: True
-    # randomizeScaleList: [0.7, 0.72, 0.74, 0.76, 0.78, 0.8, 0.82, 0.84, 0.86]
-    randomizeScaleList: [0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2]
+    randomizeScaleList: [0.7, 0.72, 0.74, 0.76, 0.78, 0.8, 0.82, 0.84, 0.86]
     scaleListJitter: 0.025  # Cached grasps use the exact listed scale.
     randomizeScaleLower: 0.75  # only useful when not scaleListInit
     randomizeScaleUpper: 0.8  # only useful when not scaleListInit
